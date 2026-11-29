@@ -20,8 +20,39 @@ jobs:
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install buildozer "cython==0.29.36" setuptools
 
+      # Кэш: после первого запуска повторные сборки идут в разы быстрее
+      - name: Restore build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-v2-
+
       - name: Build APK
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      # Сохраняем кэш даже если сборка упала на последнем шаге
+      - name: Save build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
+
+      - name: Show error summary
+        if: failure()
+        run: |
+          echo "=== ПРИЧИНА ОШИБКИ (скопируйте этот блок) ==="
+          grep -n -B3 -A25 -E "What went wrong|FAILURE:|Execution failed|BUILD FAILED" build.log | head -120 || true
+          echo "=== ПОСЛЕДНИЕ 60 СТРОК ПЕРЕД COMMAND FAILED ==="
+          awk '/# Command failed/{exit} {print}' build.log | tail -60 | cut -c1-200
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -29,10 +60,10 @@ jobs:
           name: rocket-telemetry-apk
           path: bin/*.apk
 
-      - name: Upload build log on failure
-        if: failure()
+      - name: Upload full log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: .buildozer/android/platform/build-*/build/*.log
+          path: build.log
           if-no-files-found: ignore
