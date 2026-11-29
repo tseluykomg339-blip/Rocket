@@ -1,5 +1,5 @@
 [app]
-title = Телеметрия ракеты
+title = Rocket Telemetry
 package.name = rockettelemetry
 package.domain = org.rocket
 source.dir = .
@@ -18,7 +18,6 @@ android.ndk = 25b
 android.ndk_api = 24
 android.archs = arm64-v8a
 android.accept_sdk_license = True
-android.permissions =
 
 # Стабильная версия python-for-android
 p4a.branch = v2024.01.21
