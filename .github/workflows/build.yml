@@ -20,6 +20,13 @@ jobs:
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install buildozer "cython==0.29.36" setuptools
 
+      # Gradle 8 требует Java 17, а остальные инструменты сборки работают на Java 11
+      - name: Configure Gradle to use Java 17
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.java.home=$JAVA_HOME_17_X64" >> ~/.gradle/gradle.properties
+          cat ~/.gradle/gradle.properties
+
       # Кэш: после первого запуска повторные сборки идут в разы быстрее
       - name: Restore build cache
         uses: actions/cache/restore@v4
