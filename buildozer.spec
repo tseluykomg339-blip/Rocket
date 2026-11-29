@@ -7,7 +7,7 @@ source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
 
 # Зафиксированные версии: Python 3.14 с Kivy 2.3.0 не собирается
-requirements = python3==3.11.5,hostpython3==3.11.5,kivy==2.3.0,pyjnius,android,usb4a,usbserial4a
+requirements = python3,kivy==2.3.0,pyjnius,android,usb4a,usbserial4a
 
 orientation = portrait
 fullscreen = 0
